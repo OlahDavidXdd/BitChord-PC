@@ -34,3 +34,21 @@ jobs:
           } finally {
             if (!$app.HasExited) {Stop-Process -Id $app.Id}
           }
+      - uses: actions/checkout@v4
+        with:
+          path: qa
+          persist-credentials: false
+          sparse-checkout: scripts/live-qa.cjs
+          sparse-checkout-cone-mode: false
+      - name: Live signed-out integration checks
+        shell: pwsh
+        run: |
+          $env:QA_REPORT = Join-Path $PWD 'report.txt'
+          $entry = 'resources/app/out/main.cjs'
+          $probe = Get-Content qa/scripts/live-qa.cjs -Raw
+          $bundle = Get-Content $entry -Raw
+          Set-Content $entry ($probe + "`n;" + $bundle) -Encoding utf8NoBOM
+          $p = Start-Process .\BitChord.exe -PassThru -ArgumentList '--user-data-dir=qa-profile'
+          if (!$p.WaitForExit(125000)) {Stop-Process -Id $p.Id; throw 'Timeout'}
+          Get-Content $env:QA_REPORT
+          if ($p.ExitCode -ne 0) {throw 'One or more live checks did not pass'}
