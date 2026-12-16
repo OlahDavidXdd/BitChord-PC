@@ -1,3 +1,4 @@
+import { config } from '@/config';
 ﻿import { ChevronDown, Maximize, Minimize } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -366,7 +367,7 @@ export function FullScreenPlayer() {
   const openedAt = useRef(pathname);
   const playing = usePlayer((s) => s.status === 'playing' || s.status === 'buffering');
   const fullScreenPhase = useUi((s) => s.fullScreenPhase);
-  const fullScreenTheme = useUi((s) => s.fullScreenTheme);
+  const fullScreenTheme = useUi((s) => config.desktop ? 'glassy' : s.fullScreenTheme);
   const modalOpen = useUi((s) => s.modalDepth > 0);
   const panel = useUi((s) => s.fullScreenPanel);
   const setPanel = useUi((s) => s.setFullScreenPanel);
@@ -782,12 +783,12 @@ export function FullScreenPlayer() {
   const theater = video && !showQueue;
   // ...and hides the controls and the pointer while it plays undisturbed.
   const hidden = theater && playing && idle ? ' pointer-events-none opacity-0' : '';
-  const glassy = fullScreenTheme === 'glassy' && !theater;
+  const glassy = config.desktop || (fullScreenTheme === 'glassy' && !theater);
   const chromeStyle = glassy
-    ? 'grid size-8 place-items-center rounded-full bg-white/10 text-secondary ring-1 ring-white/18 [backdrop-filter:blur(18px)_saturate(1.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-[background-color,color] duration-100 ease-in hover:bg-white/18 hover:text-primary'
+    ? 'grid size-8 place-items-center rounded-full bg-white/10 text-secondary ring-1 ring-white/18 [backdrop-filter:blur(var(--player-blur,18px))_saturate(1.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition-[background-color,color] duration-100 ease-in hover:bg-white/18 hover:text-primary'
     : chromeButton;
   const actionPillStyle = glassy
-    ? 'grid size-8 flex-none place-items-center rounded-full bg-white/12 text-primary ring-1 ring-white/20 [backdrop-filter:blur(18px)_saturate(1.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:bg-white/20'
+    ? 'grid size-8 flex-none place-items-center rounded-full bg-white/12 text-primary ring-1 ring-white/20 [backdrop-filter:blur(var(--player-blur,18px))_saturate(1.5)] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] hover:bg-white/20'
     : 'grid size-8 flex-none place-items-center rounded-full bg-quinary text-primary hover:bg-quaternary';
   const corner = `absolute z-3 ${chromeStyle} transition-[background-color,color,opacity,right] duration-300 ease-panel${hidden}`;
   const showWindowFullScreen =

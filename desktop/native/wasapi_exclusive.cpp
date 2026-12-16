@@ -34,6 +34,12 @@
 #include <thread>
 #include <vector>
 
+#ifdef __MINGW32__
+// LLVM-MinGW uses an import library generated from BitChord.exe's exports.
+// Its Media Foundation headers omit these Windows SDK declarations.
+extern "C" HRESULT WINAPI MFCreateMFByteStreamOnStream(IStream*, IMFByteStream**);
+DEFINE_MEDIATYPE_GUID(MFAudioFormat_FLAC, WAVE_FORMAT_FLAC);
+#else
 // Redirect delay-loaded node.exe imports to whichever host EXE loaded this addon
 // (electron.exe in Electron, node.exe in Node/Vitest).
 static FARPROC WINAPI DelayLoadExeHook(unsigned int event, DelayLoadInfo* info) {
@@ -43,6 +49,7 @@ static FARPROC WINAPI DelayLoadExeHook(unsigned int event, DelayLoadInfo* info) 
   return nullptr;
 }
 extern "C" const PfnDliHook __pfnDliNotifyHook2 = DelayLoadExeHook;
+#endif
 
 namespace {
 

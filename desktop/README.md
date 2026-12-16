@@ -1,5 +1,7 @@
 # BitChord Desktop
 
+See [PC build instructions](PC-BUILD.md) for Rust prerequisites and local builds.
+
 The web player (`app`) as an app for Windows, macOS and Linux, built with Electron. It needs no browser extension: the main process does the extension's work itself.
 
 ## How it works

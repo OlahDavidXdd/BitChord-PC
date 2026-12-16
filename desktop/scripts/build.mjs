@@ -26,6 +26,7 @@ if (!addonAuthUrl) console.warn('BITCHORD_ADDON_AUTH_URL is not set (app/.env.lo
 if (process.argv.includes('--with-app')) {
   // app's own Vite, with its own config (and its check for the party server).
   const vite = await import(pathToFileURL(vitePath).href);
+  process.env.BITCHORD_DESKTOP_BUILD = '1';
   await vite.build({ root: appDir, configFile: `${appDir}vite.config.ts`, mode: 'production' });
 
   const renderer = `${root}renderer`;
@@ -39,7 +40,7 @@ if (process.argv.includes('--with-app')) {
 const common = {
   bundle: true,
   sourcemap: true,
-  external: ['electron'],
+  external: ['electron', './bitchord_core.node'],
   logLevel: 'info',
   define: {
     __BRIDGE_VERSION__: JSON.stringify(extensionPackage.version),
@@ -84,4 +85,14 @@ buildNativeAudio();
 
 if (!existsSync(`${root}renderer/index.html`)) {
   console.warn('\nrenderer/ is empty: run with --with-app to build the site into it, or use `pnpm dev` against the Vite server.');
+}
+
+// Compile for the host Electron architecture. The universal macOS workflow
+// continues to use the portable parser.
+if (process.platform === 'linux' || process.platform === 'win32') {
+  const { execFileSync } = await import('node:child_process');
+  const cwd = root + 'core-rs';
+  execFileSync('cargo', ['build', '--locked', '--release', '--target-dir', 'target'], { cwd, stdio: 'inherit' });
+  const lib = process.platform === 'win32' ? 'bitchord_core.dll' : 'libbitchord_core.so';
+  cpSync(cwd + '/target/release/' + lib, root + 'out/bitchord_core.node');
 }

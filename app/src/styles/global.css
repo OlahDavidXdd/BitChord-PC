@@ -695,3 +695,12 @@
     }
   }
 }
+
+:root[data-glass='strong'] {
+  --player-blur: 36px;
+  --artwork-blur: 72px;
+}
+
+:root[data-glass='strong'] :is(.glass-material, .glass-pill, .liquid-glass) {
+  backdrop-filter: saturate(220%) blur(36px);
+}

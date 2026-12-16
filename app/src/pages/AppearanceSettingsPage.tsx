@@ -226,12 +226,12 @@ export default function AppearanceSettingsPage() {
           <div className={`${settingsUi.row} gap-4`}>
             <span className={settingsUi.rowIcon} aria-hidden="true"><Layers size={18} /></span>
             <span className={settingsUi.rowLabel}>Full Screen Theme</span>
-            <SegmentedPills
+            {config.desktop ? <span>Strong glass</span> : <SegmentedPills
               label="Full Screen Theme"
               value={fullScreenTheme}
               options={FULLSCREEN_THEME_OPTIONS}
               onChange={setFullScreenTheme}
-            />
+            />}
           </div>
         </section>
 

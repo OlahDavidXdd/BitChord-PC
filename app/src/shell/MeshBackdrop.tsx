@@ -1,3 +1,4 @@
+import { config } from '@/config';
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { artworkAtPixels } from '@/lib/artwork';
 import {
@@ -410,8 +411,12 @@ export function MeshBackdrop({
         s.fadeStart = -Infinity;
       }
       gpu.renderer.draw(gpu.seconds, s.trioA, s.trioB, mixK);
-      // Pace redraws at ~30 fps via setTimeout + rAF so high-refresh panels skip idle GPU draws.
+      // Keep desktop redraws on display vsync. Limit browser GPU use to 30 fps.
       if (running || rawFade < 1) {
+        if (config.desktop) {
+          if (!document.hidden) frame = requestAnimationFrame(tick);
+          return;
+        }
         timer = window.setTimeout(
           () => {
             timer = 0;
@@ -526,7 +531,7 @@ function GlassyArtworkBackdrop({ artworkUrl }: { artworkUrl: string | null }) {
   }, [layer.ready, layer.prev]);
 
   const blurClass =
-    'pointer-events-none absolute -inset-24 size-[calc(100%+12rem)] max-w-none object-cover [filter:blur(52px)_saturate(1.22)]';
+    'pointer-events-none absolute -inset-24 size-[calc(100%+12rem)] max-w-none object-cover [filter:blur(var(--artwork-blur,52px))_saturate(1.22)]';
 
   return (
     <>

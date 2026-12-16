@@ -236,10 +236,35 @@ async function readMp4(
   return { tags, cover };
 }
 
+interface NativeMetadata extends Partial<MediaFileTags> {
+  mime?: string;
+  bytes?: Buffer;
+}
+
+function loadCore(): { inspect(path: string, cover: boolean): Promise<NativeMetadata> } | undefined {
+  if (process.platform !== 'linux' && process.platform !== 'win32') return;
+  try {
+    return require('./bitchord_core.node');
+  } catch (error) {
+    console.warn('Using portable media parser', error);
+    return;
+  }
+}
+const core = loadCore();
+
 async function inspectFile(
   filePath: string,
   wantCover: boolean,
 ): Promise<{ tags: MediaFileTags; cover: EmbeddedCover | null }> {
+  const result = await core?.inspect(filePath, wantCover).catch(() => undefined);
+  if (result && (!wantCover || (result.bytes && result.mime))) {
+    const { title, artist, album, durationSec, hasCover, bytes, mime } = result;
+    return {
+      tags: { title: title ?? null, artist: artist ?? null, album: album ?? null,
+        durationSec: durationSec ?? 0, hasCover: Boolean(hasCover) },
+      cover: bytes && mime ? { bytes, mime } : null,
+    };
+  }
   const handle = await open(filePath, 'r');
   try {
     const stats = await handle.stat();
