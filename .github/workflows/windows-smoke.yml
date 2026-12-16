@@ -1,0 +1,36 @@
+name: Test published Windows archive
+on:
+  push:
+    branches: [qa/windows-glass-1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 64e10cbd1149d6567975276cf6a9fe73cf05d91e
+          persist-credentials: false
+      - shell: pwsh
+        run: |
+          cmd /c "Extract.cmd <nul"
+          if ($LASTEXITCODE -ne 0) {throw 'Extraction failed'}
+          if ((Get-FileHash BitChord-windows-x64.zip).Hash -ne '678df67e2298967d92c1cb7b27bf72b5fb59d99c456d4ff884c757714b42accd') {throw 'Archive mismatch'}
+          $app = Start-Process .\BitChord.exe -PassThru
+          try {
+            for ($i=0; $i -lt 45; $i++) {
+              Start-Sleep 1
+              $app.Refresh()
+              if ($app.HasExited) {throw 'Exited early'}
+              if ($app.MainWindowHandle -ne 0 -and $app.Responding) {
+                Write-Host "Window ready: $($app.MainWindowTitle)"
+                return
+              }
+            }
+            throw 'No responsive window'
+          } finally {
+            if (!$app.HasExited) {Stop-Process -Id $app.Id}
+          }
