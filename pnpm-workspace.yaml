@@ -18,3 +18,7 @@ allowBuilds:
   # NSIS build doesn't use.
   esbuild: true
   electron-winstaller: false
+
+# Keep both desktop-packaging transitive consumers on the patched 7.x series.
+overrides:
+  cross-spawn: 7.1.2
